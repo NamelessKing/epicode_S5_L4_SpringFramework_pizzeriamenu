@@ -11,19 +11,21 @@ import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
 
-@Entity // Mappa la classe a una tabella del DB
-@Table(name = "menu") // Nome tabella
+@Entity // JPA: questa classe diventa una tabella nel database
+@Table(name = "menu") // Nome esplicito della tabella: "menu"
 public class Menu {
 
-    @Id // Chiave primaria
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // Auto-increment del DB
+    @Id // Identifica la chiave primaria
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // Il DB genera l'id (auto-increment)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false) // Obbligatorio: un menu deve avere un nome
     private String nome;
 
     @OneToMany(mappedBy = "menu", cascade = CascadeType.ALL)
-    // Un menu ha molte pizze, la FK sta in Pizza (campo "menu")
+    // Relazione 1->N: un menu contiene molte pizze
+    // mappedBy="menu" significa: la FK e' nella tabella "pizze" (campo Pizza.menu)
+    // cascade=ALL: se salvo/cancello un menu, le pizze collegate vengono salvate/cancellate
     private List<Pizza> pizze = new ArrayList<>();
 
     public Menu() {
@@ -50,7 +52,9 @@ public class Menu {
     }
 
     public void addPizza(Pizza pizza) {
-        // Mantiene coerente la relazione bidirezionale
+        // Helper per mantenere coerenti entrambi i lati della relazione
+        // 1) aggiungo la pizza nella lista del menu
+        // 2) setto il menu dentro la pizza (lato owner della relazione)
         this.pizze.add(pizza);
         pizza.setMenu(this);
     }

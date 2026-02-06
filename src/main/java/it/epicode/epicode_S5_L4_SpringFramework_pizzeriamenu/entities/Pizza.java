@@ -7,25 +7,33 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import java.util.ArrayList;
+import java.util.List;
 
-@Entity // Mappa la classe a una tabella del DB
-@Table(name = "pizze") // Nome tabella
+@Entity // JPA: questa classe diventa una tabella nel database
+@Table(name = "pizze") // Nome esplicito della tabella: "pizze"
 public class Pizza {
 
-    @Id // Chiave primaria
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // Auto-increment del DB
+    @Id // Identifica la chiave primaria
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // Il DB genera l'id (auto-increment)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false) // Obbligatorio: una pizza deve avere un nome
     private String nome;
 
-    @Column(nullable = false)
+    @Column(nullable = false) // Obbligatorio: una pizza deve avere un prezzo
     private double prezzo;
 
-    @ManyToOne(optional = false) // Molte pizze possono appartenere a un solo menu
-    @JoinColumn(name = "menu_id", nullable = false) // FK menu_id nella tabella pizze
+    @ManyToOne(optional = false) // Molte pizze appartengono a un solo menu
+    @JoinColumn(name = "menu_id", nullable = false) // FK menu_id in "pizze"
     private Menu menu;
+
+    @OneToMany(mappedBy = "pizza")
+    // Relazione 1->N verso la tabella di join "pizza_toppings"
+    // Ogni riga di join contiene: pizza + topping + quantita
+    private List<PizzaTopping> pizzaToppings = new ArrayList<>();
 
     public Pizza() {
     }
@@ -46,6 +54,10 @@ public class Pizza {
         return menu;
     }
 
+    public List<PizzaTopping> getPizzaToppings() {
+        return pizzaToppings;
+    }
+
     public void setNome(String nome) {
         this.nome = nome;
     }
@@ -56,5 +68,18 @@ public class Pizza {
 
     public void setMenu(Menu menu) {
         this.menu = menu;
+    }
+
+    public void setPizzaToppings(List<PizzaTopping> pizzaToppings) {
+        this.pizzaToppings = pizzaToppings;
+    }
+
+    public void addTopping(Topping topping, int quantita) {
+        // Helper per creare una riga di join con quantita
+        // 1) Creo il link PizzaTopping
+        // 2) Aggiungo il link sia alla pizza che al topping
+        PizzaTopping link = new PizzaTopping(this, topping, quantita);
+        this.pizzaToppings.add(link);
+        topping.getPizzaToppings().add(link);
     }
 }
