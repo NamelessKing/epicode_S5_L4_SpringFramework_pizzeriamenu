@@ -1,14 +1,7 @@
 package it.epicode.epicode_S5_L4_SpringFramework_pizzeriamenu.entities;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,13 +19,16 @@ public class Pizza {
     @Column(nullable = false) // Obbligatorio: una pizza deve avere un prezzo
     private double prezzo;
 
+    @Column(nullable = false) // Obbligatorio: una pizza deve avere calorie
+    private int calorie;
+
     @ManyToOne(optional = false) // Molte pizze appartengono a un solo menu
     @JoinColumn(name = "menu_id", nullable = false) // FK menu_id in "pizze"
     private Menu menu;
 
-    @OneToMany(mappedBy = "pizza")
+    @OneToMany(mappedBy = "pizza", cascade = { CascadeType.PERSIST, CascadeType.MERGE })
     // Relazione 1->N verso la tabella di join "pizza_toppings"
-    // Ogni riga di join contiene: pizza + topping + quantita
+    // Con cascade PERSIST+MERGE salvo/aggiorno anche le righe di join
     private List<PizzaTopping> pizzaToppings = new ArrayList<>();
 
     public Pizza() {
@@ -50,6 +46,10 @@ public class Pizza {
         return prezzo;
     }
 
+    public int getCalorie() {
+        return calorie;
+    }
+
     public Menu getMenu() {
         return menu;
     }
@@ -64,6 +64,10 @@ public class Pizza {
 
     public void setPrezzo(double prezzo) {
         this.prezzo = prezzo;
+    }
+
+    public void setCalorie(int calorie) {
+        this.calorie = calorie;
     }
 
     public void setMenu(Menu menu) {
